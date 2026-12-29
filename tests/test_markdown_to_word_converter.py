@@ -3,8 +3,25 @@ import pytest
 from docx import Document
 # from src.markdown_to_word_converter import markdown_to_word
 
-def test_dummy():
-    pass
+
+def test_inline_tags(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(os.path.dirname(os.path.dirname(__file__)))
+    from md2docx_python.src.md2docx_python import markdown_to_word
+
+    source = tmp_path / "input.md"
+    output = tmp_path / "output.docx"
+    source.write_text(
+        "See [the `docs`](https://example.org) for `x < y`.  \n**Bold** and *italic*.",
+        encoding="utf-8",
+    )
+
+    markdown_to_word(source, output)
+
+    paragraph = Document(output).paragraphs[0]
+    assert paragraph.text == "See the docs for x < y.\nBold and italic."
+    assert any(run.text == "Bold" and run.bold for run in paragraph.runs)
+    assert any(run.text == "italic" and run.italic for run in paragraph.runs)
+
 #
 # @pytest.fixture
 # def temp_files(tmp_path):

@@ -32,7 +32,7 @@ def markdown_to_word(markdown_file, word_file):
                 elif child.name == 'em':
                     paragraph.add_run(child.text).italic = True
                 else:
-                    paragraph.add_run(child)
+                    paragraph.add_run(child.get_text())
         elif element.name == 'ul':
             for li in element.find_all('li'):
                 doc.add_paragraph(li.text, style='List Bullet')
